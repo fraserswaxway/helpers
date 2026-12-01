@@ -47,30 +47,30 @@ class Jira:
 
     # ---- lookups ------------------------------------------------------------
     def detect(self):
-        info = self._CallHTTP("GET", "/rest/api/2/serverInfo")
+        info = self._CallHTTP("GET", "/rest/api/3/serverInfo")
         self.cloud = info.get("deploymentType", "").lower() == "cloud"
-        self.api = "/rest/api/3" if self.cloud else "/rest/api/2"
+        self.api = "/rest/api/3" if self.cloud else "/rest/api/3"
 
     def get_parent(self, key):
         return self._CallHTTP("GET", f"{self.api}/issue/{key}", params={"fields": "issuetype,project,summary"})
 
     def epic_link_field(self):
         """Server/DC: id of the 'Epic Link' custom field (e.g. customfield_10014), or None."""
-        for f in self._CallHTTP("GET", "/rest/api/2/field"):
+        for f in self._CallHTTP("GET", "/rest/api/3/field"):
             custom = (f.get("schema") or {}).get("custom", "")
             if f.get("name") == "Epic Link" or custom.endswith(":gh-epic-link"):
                 return f["id"]
         return None
 
     def component_field(self):
-        for f in self._CallHTTP("GET", "/rest/api/2/field"):
+        for f in self._CallHTTP("GET", "/rest/api/3/field"):
             custom = (f.get("schema") or {}).get("custom", "")
             if "component".casefold() in f.get("name").casefold():
                 return f["id"]
         return None
 
     def points_field(self):
-        for f in self._CallHTTP("GET", "/rest/api/2/field"):
+        for f in self._CallHTTP("GET", "/rest/api/3/field"):
             custom = (f.get("schema") or {}).get("custom", "")
             if "Story Points".casefold() == f.get("name").casefold():
                 return f["id"]
@@ -79,7 +79,7 @@ class Jira:
 
 
     def epic_name_field(self):
-        for f in self._CallHTTP("GET", "/rest/api/2/field"):
+        for f in self._CallHTTP("GET", "/rest/api/3/field"):
             custom = (f.get("schema") or {}).get("custom", "")
             if "epic name".casefold() in f.get("name").casefold():
                 return f["id"]
@@ -87,7 +87,7 @@ class Jira:
 
     # classification .. Custom Project
     def epic_classification_field(self):
-        for f in self._CallHTTP("GET", "/rest/api/2/field"):
+        for f in self._CallHTTP("GET", "/rest/api/3/field"):
             custom = (f.get("schema") or {}).get("custom", "")
             if "epic classification".casefold() in f.get("name").casefold():
                 return f["id"]
@@ -100,7 +100,7 @@ class Jira:
             if not users:
                 sys.exit(f"No Jira user found for '{query}'")
             return {"accountId": users[0]["accountId"]}
-        users = self._CallHTTP("GET", "/rest/api/2/user/search", params={"username": query})
+        users = self._CallHTTP("GET", "/rest/api/3/user/search", params={"username": query})
         if not users:
             sys.exit(f"No Jira user found for '{query}'")
         return {"name": users[0]["name"]}
